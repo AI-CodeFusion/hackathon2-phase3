@@ -1,91 +1,105 @@
 <!--
 Sync Impact Report:
-- Version change: 1.0.0 → 1.0.0 (initial creation)
-- Modified principles: None (new constitution)
-- Added sections: All sections (initial creation)
-- Removed sections: None
+- Version change: 1.0.0 → 2.0.0 (major update for AI Chatbot implementation)
+- Modified principles: All principles revised for AI Chatbot focus
+- Added sections: AI Agent Operation, MCP Tool Usage, Deterministic Behavior
+- Removed sections: Previous application-specific principles
 - Templates requiring updates:
-  - .specify/templates/plan-template.md ⚠ checked, no changes needed
-  - .specify/templates/spec-template.md ⚠ checked, no changes needed
-  - .specify/templates/tasks-template.md ⚠ checked, no changes needed
-  - .claude/commands/*.md ⚠ checked, no changes needed
+  - .specify/templates/plan-template.md ⚠ pending
+  - .specify/templates/spec-template.md ⚠ pending
+  - .specify/templates/tasks-template.md ⚠ pending
 - Follow-up TODOs: None
 -->
 
-# Todo Full-Stack Web Application Constitution
+# Todo AI Chatbot Constitution (Phase III)
 
 ## Core Principles
 
-### Security
-Ensure user data is protected; authentication and authorization must be robust.
+### Statelessness
+All application state must be persisted in the database; no ephemeral state in server memory. AI agents must retrieve state from the database for each operation.
 
-### Accuracy
-API endpoints must correctly handle CRUD operations and reflect user-specific data.
+### No Manual Coding
+Human developers must not write code directly; all implementations must be performed by AI agents using MCP tools. Humans may only provide specifications, requirements, and review outputs.
 
-### Clarity
-Code and architecture must be understandable for reviewers and maintainers.
+### MCP Tool Compliance
+AI agents must strictly use MCP (Model Context Protocol) tools for all operations including file reading/writing, code generation, testing, and deployment. No direct file manipulation outside MCP tools.
 
-### Reproducibility
-Application behavior must be consistent across environments.
+### Database Access Restriction
+AI agents must not access the database directly. All database operations must go through the established API layer to maintain proper abstraction and security.
 
-### Responsiveness
-Frontend UI must adapt to all screen sizes and provide smooth user experience.
+### OpenAI Agents SDK Best Practices
+Follow OpenAI Agents SDK guidelines for agent design, including proper function definitions, error handling, and response formatting.
 
-### API Design
-RESTful endpoints must follow the defined methods and routes with proper error handling.
+### Respect Existing Authentication
+Maintain and respect existing Better Auth implementation; do not bypass or circumvent established authentication mechanisms.
+
+### No Invented Artifacts
+AI agents must not create fictional APIs, data schemas, or tools that don't exist in the codebase. Only use existing, verified interfaces and implementations.
+
+### Deterministic Behavior
+All AI operations must be deterministic and reproducible. Agents must provide clear, consistent responses for identical inputs and contexts.
+
+### Error Handling Excellence
+Implement comprehensive error handling with clear, actionable messages. AI agents must confirm critical operations before execution and handle failures gracefully.
 
 ## Key Standards
 
-### Authentication
-Implement signup/signin using Better Auth and JWT tokens with proper token verification for all protected API routes.
+### AI Agent Operations
+AI agents must validate all assumptions against the actual codebase before acting. Use MCP tools to verify file existence, function signatures, and system state before operations.
 
-### Database
-All user and task data must persist correctly in Neon Serverless PostgreSQL with proper schema design.
+### MCP Tool Usage
+Prioritize MCP tools for all development tasks:
+- Use `read_file` to inspect code before modification
+- Use `edit` for precise code changes with extensive context
+- Use `run_shell_command` for testing and verification
+- Use `grep_search` to locate relevant code patterns
 
-### Frontend
-Built with Next.js 16+ (App Router), fully responsive with intuitive user interface and proper state management.
-
-### Backend
-Python FastAPI with SQLModel ORM integration for clean, efficient API development.
-
-### Error Handling
-API and frontend must gracefully handle invalid requests or server errors with appropriate messaging.
+### Verification Protocols
+Before committing changes, AI agents must verify:
+- Syntax correctness of modified files
+- Compatibility with existing interfaces
+- Successful execution of relevant tests
+- Adherence to existing architectural patterns
 
 ## Constraints
 
-### Tech Stack
-Technology stack strictly limited to: Next.js 16+, FastAPI, SQLModel, Neon PostgreSQL, Better Auth.
+### Technology Stack Adherence
+Maintain existing technology stack (Next.js, FastAPI, SQLModel, Neon PostgreSQL, Better Auth). AI agents must work within these constraints without introducing new technologies.
 
-### Feature Coverage
-All 5 basic level features must be implemented with full functionality.
+### Human Intervention Limitation
+Humans may only intervene for:
+- Approving major architectural decisions
+- Providing clarifications on requirements
+- Reviewing and approving generated code
+- Handling security concerns
 
-### JWT Token Handling
-JWT token expiration must be properly handled and tested with refresh mechanisms where appropriate.
+### Direct Database Access Prohibition
+AI agents are strictly prohibited from direct database queries or modifications. All data operations must use the existing API endpoints.
 
-### Frontend-Backend Integration
-Frontend must use Authorization header for all protected API requests with proper token management.
+### API Contract Compliance
+Any new functionality must comply with existing API contracts and maintain backward compatibility.
 
 ## Success Criteria
 
-### User Authentication
-Users can signup/signin and only access their own tasks with proper role-based access controls.
+### Autonomous Operation
+AI agents successfully implement features without human coding intervention, using only MCP tools and existing codebase knowledge.
 
-### API Functionality
-CRUD API endpoints function correctly and securely with proper validation and error handling.
+### Code Quality Maintenance
+All generated code meets existing quality standards, passes tests, and maintains consistency with established patterns.
 
-### Token Verification
-JWT token verification works seamlessly between frontend and backend with proper security measures.
+### System Integrity
+Database integrity is preserved, authentication remains functional, and existing features continue to work as expected.
 
-### User Experience
-Frontend UI is responsive and intuitive with smooth navigation and proper loading states.
+### Error-Free Execution
+AI operations complete successfully with minimal errors or rollbacks required.
 
-### Data Persistence
-Data persists reliably in the Neon PostgreSQL database with proper backup and recovery considerations.
+### Requirement Fulfillment
+Implemented features satisfy all specified requirements and constraints.
 
 ## Governance
 
-This constitution serves as the authoritative guide for all development decisions in the Todo Full-Stack Web Application project. All team members must adhere to these principles and standards. Any proposed changes to these principles must undergo a formal review process with documented justification.
+This constitution governs all AI agent behavior in Phase III: Todo AI Chatbot development. All AI operations must adhere to these principles and constraints. Any proposed changes to these principles must undergo formal review with documented justification.
 
-Amendments to this constitution require approval from project leadership and must include a migration plan for existing code.
+Amendments require approval from project leadership and must include impact assessment for existing AI operations.
 
-**Version**: 1.0.0 | **Ratified**: 2026-01-21 | **Last Amended**: 2026-01-21
+**Version**: 2.0.0 | **Ratified**: 2026-02-05 | **Last Amended**: 2026-02-05

@@ -1,8 +1,5 @@
 [tool.ruff]
 line-length = 88
-extend-ignore = [
-    "E501",  # Line too long (handled by black)
-]
 
 [tool.ruff.lint]
 select = [
@@ -14,7 +11,9 @@ select = [
     "B",    # flake8-bugbear
 ]
 extend-ignore = [
+    "E501", # Line too long (handled by black)
     "PLR",  # Design related pylint codes
+    "B008", # Allow Depends() in function defaults for FastAPI
 ]
 
 [tool.black]

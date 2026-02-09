@@ -1,23 +1,25 @@
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import SQLModel
 from src.api.v1.api_router import api_router
 from src.core.database import engine
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Create tables on startup
-    SQLModel.metadata.create_all(bind=engine)
-    yield
-
-
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="Secure Task API",
-        lifespan=lifespan
+        title="Secure Task API"
     )
+
+    # Add CORS middleware
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],  # In production, replace with specific origins
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    # Create tables on startup
+    SQLModel.metadata.create_all(bind=engine)
 
     app.include_router(api_router, prefix="/api/v1")
 

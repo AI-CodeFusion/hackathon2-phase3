@@ -1,8 +1,7 @@
 // components/auth/protected-route.tsx
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
-import { authUtils } from '@/lib/auth';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -14,12 +13,13 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   fallback = <div>Loading...</div> 
 }) => {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { state } = useAuth();
+  const { isAuthenticated, isLoading } = state;
 
   useEffect(() => {
     // If user is not authenticated and not loading, redirect to login
     if (!isLoading && !isAuthenticated) {
-      router.push('/(auth)');
+      router.push('/auth');
     }
   }, [isAuthenticated, isLoading, router]);
 

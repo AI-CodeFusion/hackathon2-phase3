@@ -9,28 +9,38 @@ const apiClient = {
   // Generic request function with JWT token handling
   async request(endpoint: string, options: RequestInit = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
-    
-    // Get JWT token from cookies
-    const token = getCookie('auth_token');
-    
+
+    // Get JWT token from localStorage (since we store it there in AuthContext)
+    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+
     // Set default headers
     const headers = {
       'Content-Type': 'application/json',
       ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
       ...options.headers,
     };
-    
+
     try {
       const response = await fetch(url, {
         ...options,
         headers,
       });
-      
+
       // Handle different response statuses
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        // Try to get error message from response
+        let errorMessage = `HTTP error! status: ${response.status}`;
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.detail || errorData.message || errorMessage;
+        } catch (e) {
+          // If response is not JSON, use the status text
+          errorMessage = response.statusText || errorMessage;
+        }
+
+        throw new Error(errorMessage);
       }
-      
+
       // Return JSON response
       return await response.json();
     } catch (error) {

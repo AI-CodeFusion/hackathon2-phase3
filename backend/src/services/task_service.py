@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 from uuid import UUID
 
@@ -34,7 +34,8 @@ class TaskService:
         This ensures that users can only access their own tasks.
         """
         statement = select(Task).where(Task.id == task_id, Task.user_id == user_id)
-        return self.session.exec(statement).first()
+        result = self.session.execute(statement).scalar_one_or_none()
+        return result
 
     def get_tasks_by_user(self, user_id: UUID, completed: Optional[bool] = None) -> List[Task]:
         """
@@ -44,7 +45,8 @@ class TaskService:
         statement = select(Task).where(Task.user_id == user_id)
         if completed is not None:
             statement = statement.where(Task.is_completed == completed)
-        return self.session.exec(statement).all()
+        results = self.session.execute(statement).scalars().all()
+        return results
 
     def update_task(self, task_id: UUID, task_update: TaskUpdate, user_id: UUID) -> Optional[Task]:
         """
@@ -59,7 +61,7 @@ class TaskService:
         for field, value in task_data.items():
             setattr(db_task, field, value)
 
-        db_task.updated_at = datetime.utcnow()
+        db_task.updated_at = datetime.now(timezone.utc)
         self.session.add(db_task)
         self.session.commit()
         self.session.refresh(db_task)

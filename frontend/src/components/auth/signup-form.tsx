@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface SignupFormProps {
   onSwitchToLogin: () => void;
@@ -17,11 +17,11 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    name: '',
   });
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const { signup } = useAuth();
+  const { register, state } = useAuth();
+  const signup = register; // Alias register as signup for this component
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -36,11 +36,12 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
     setError(null);
 
     try {
-      const success = await signup(formData.email, formData.password, formData.name);
-      if (success) {
-        router.push('/dashboard'); // Redirect to dashboard after signup
+      await register(formData.email, formData.password);
+      // Check if registration was successful by looking at the auth state
+      if (!state.error) {
+        router.push('/dashboard'); // Redirect to dashboard after registration
       } else {
-        setError('Signup failed. Please try again.');
+        setError(state.error);
       }
     } catch (err) {
       setError('An error occurred during signup. Please try again.');
@@ -59,19 +60,6 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
       <CardContent>
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                name="name"
-                type="text"
-                placeholder="John Doe"
-                value={formData.name}
-                onChange={handleChange}
-                required
-                className="py-2" // Larger touch targets for mobile
-              />
-            </div>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
               <Input

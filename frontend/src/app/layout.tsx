@@ -1,6 +1,11 @@
 // app/layout.tsx
-import { AuthProvider } from '@/providers/auth-provider';
+import type { Metadata } from 'next';
 import './globals.css';
+
+export const metadata: Metadata = {
+  title: 'Todo App',
+  description: 'A simple, responsive todo application',
+};
 
 export default function RootLayout({
   children,
@@ -9,10 +14,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
-        <AuthProvider>
-          {children}
-        </AuthProvider>
+      <body className="antialiased">
+        {children}
       </body>
     </html>
   );

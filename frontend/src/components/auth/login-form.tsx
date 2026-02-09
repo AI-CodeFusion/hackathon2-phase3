@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface LoginFormProps {
   onSwitchToSignup: () => void;
@@ -20,7 +20,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup }) => {
   });
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, state } = useAuth();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -35,8 +35,9 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup }) => {
     setError(null);
 
     try {
-      const success = await login(formData.email, formData.password);
-      if (success) {
+      await login(formData.email, formData.password);
+      // Check if login was successful by looking at the auth state
+      if (!state.error && state.isAuthenticated) {
         router.push('/dashboard'); // Redirect to dashboard after login
       } else {
         setError('Invalid credentials. Please try again.');

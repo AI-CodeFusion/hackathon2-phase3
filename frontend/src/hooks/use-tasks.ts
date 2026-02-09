@@ -26,6 +26,14 @@ interface UseTasksReturn {
   toggleTaskCompletion: (id: string) => Promise<Task | null>;
 }
 
+// Helper function to get user ID from localStorage
+const getUserId = (): string | null => {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('userId');
+  }
+  return null;
+};
+
 export const useTasks = (): UseTasksReturn => {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -35,9 +43,14 @@ export const useTasks = (): UseTasksReturn => {
   const fetchTasks = async () => {
     setLoading(true);
     setError(null);
-    
+
     try {
-      const data = await apiClient.get<Task[]>('/tasks');
+      const userId = getUserId();
+      if (!userId) {
+        throw new Error('User not authenticated');
+      }
+
+      const data = await apiClient.get<Task[]>(`/users/${userId}/tasks`);
       setTasks(data);
     } catch (err) {
       setError('Failed to fetch tasks');
@@ -51,9 +64,14 @@ export const useTasks = (): UseTasksReturn => {
   const createTask = async (taskData: Omit<Task, 'id' | 'userId' | 'isCompleted' | 'createdAt' | 'updatedAt'>): Promise<Task | null> => {
     setLoading(true);
     setError(null);
-    
+
     try {
-      const newTask = await apiClient.post<Task>('/tasks', taskData);
+      const userId = getUserId();
+      if (!userId) {
+        throw new Error('User not authenticated');
+      }
+
+      const newTask = await apiClient.post<Task>(`/users/${userId}/tasks`, taskData);
       setTasks(prev => [...prev, newTask]);
       return newTask;
     } catch (err) {
@@ -69,9 +87,14 @@ export const useTasks = (): UseTasksReturn => {
   const updateTask = async (id: string, taskData: Partial<Task>): Promise<Task | null> => {
     setLoading(true);
     setError(null);
-    
+
     try {
-      const updatedTask = await apiClient.put<Task>(`/tasks/${id}`, taskData);
+      const userId = getUserId();
+      if (!userId) {
+        throw new Error('User not authenticated');
+      }
+
+      const updatedTask = await apiClient.put<Task>(`/users/${userId}/tasks/${id}`, taskData);
       setTasks(prev => prev.map(task => task.id === id ? updatedTask : task));
       return updatedTask;
     } catch (err) {
@@ -87,9 +110,14 @@ export const useTasks = (): UseTasksReturn => {
   const deleteTask = async (id: string): Promise<boolean> => {
     setLoading(true);
     setError(null);
-    
+
     try {
-      await apiClient.delete(`/tasks/${id}`);
+      const userId = getUserId();
+      if (!userId) {
+        throw new Error('User not authenticated');
+      }
+
+      await apiClient.delete(`/users/${userId}/tasks/${id}`);
       setTasks(prev => prev.filter(task => task.id !== id));
       return true;
     } catch (err) {
@@ -105,10 +133,25 @@ export const useTasks = (): UseTasksReturn => {
   const toggleTaskCompletion = async (id: string): Promise<Task | null> => {
     setLoading(true);
     setError(null);
-    
+
     try {
-      const updatedTask = await apiClient.patch<Task>(`/tasks/${id}/toggle-complete`);
-      setTasks(prev => prev.map(task => 
+      const userId = getUserId();
+      if (!userId) {
+        throw new Error('User not authenticated');
+      }
+
+      // Note: Backend doesn't seem to have a toggle-complete endpoint, so we'll update the task directly
+      const taskToUpdate = tasks.find(task => task.id === id);
+      if (!taskToUpdate) {
+        throw new Error('Task not found');
+      }
+
+      const updatedTask = await apiClient.put<Task>(
+        `/users/${userId}/tasks/${id}`,
+        { isCompleted: !taskToUpdate.isCompleted }
+      );
+
+      setTasks(prev => prev.map(task =>
         task.id === id ? updatedTask : task
       ));
       return updatedTask;
